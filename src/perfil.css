@@ -1,0 +1,27 @@
+.menu-perfil { position:relative }
+.menu-perfil summary { display:flex; align-items:center; gap:.55rem; cursor:pointer; color:var(--brand); list-style:none; min-height:44px }
+.menu-perfil summary::-webkit-details-marker { display:none }
+.menu-perfil nav { position:absolute; right:0; top:calc(100% + .65rem); width:min(23rem,90vw); background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:.45rem; box-shadow:0 7px 24px #182b4027; overflow:hidden; z-index:6 }
+.menu-perfil nav a,.menu-perfil nav button { display:flex; width:100%; gap:.7rem; align-items:center; padding:.65rem .8rem; margin:0; border:0; border-radius:0; text-align:left; color:var(--ink); background:var(--card) }
+.menu-perfil nav small { color:var(--muted) }
+.menu-perfil nav > :disabled { opacity:.65; cursor:default }
+.menu-perfil nav :is(a,button):hover { background:var(--bg); box-shadow:none }
+.menu-perfil nav :is(a,button) > span:first-child { width:1.3rem; flex-shrink:0; font-size:1.1rem; color:var(--brand) }
+.separador-perfil { border-top:1px solid var(--line) }
+.avatar { display:grid; flex:none; place-items:center; width:2.35rem; height:2.35rem; overflow:hidden; border-radius:50%; background:#12638b; color:white; font-weight:750 }
+.avatar img { display:block; width:100%; height:100%; object-fit:cover }
+.foto-carnet { width:6rem; height:8rem; border-radius:.6rem; font-size:1.65rem }
+.perfil-fila { display:flex; flex-wrap:wrap; align-items:center; gap:1rem }
+.vista-perfil .academico-panel { margin-bottom:1rem }
+.vista-perfil h1,.vista-perfil h2 { margin:.1rem 0 .45rem }
+.vista-perfil .perfil-seccion { text-transform:uppercase; border-bottom:2px solid var(--brand); padding-bottom:.35rem; margin-top:1.25rem }
+.perfil-datos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem 1rem; margin:.7rem 0 }
+.perfil-datos dt { font-weight:650; color:var(--muted) }
+.perfil-datos dd { margin:0; overflow-wrap:anywhere }
+.subir-foto { position:relative; display:inline-grid; place-items:center; min-height:44px; overflow:hidden; padding:.5rem .75rem; border:1px solid var(--brand); color:var(--brand); border-radius:.45rem; cursor:pointer }
+.subir-foto:focus-within { outline:3px solid var(--acento-institucional); outline-offset:3px }
+.subir-foto input { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer }
+.quitar-foto { margin-left:.5rem }
+@media(max-width:560px) { .menu-perfil .identidad { display:none } }
+.hero-perfil { display:inline-block; margin-top:1rem; color:inherit }
+@media print { .hero-perfil { display:none } }
