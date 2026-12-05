@@ -25,3 +25,7 @@
 @media(max-width:560px) { .menu-perfil .identidad { display:none } }
 .hero-perfil { display:inline-block; margin-top:1rem; color:inherit }
 @media print { .hero-perfil { display:none } }
+
+.editor-foto-muestra { display:grid; justify-items:center; gap:.25rem; color:var(--muted) }
+.editor-foto-muestra > .avatar:not(.foto-carnet) { width:5.5rem; height:5.5rem; font-size:1.5rem }
+.editor-foto-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem }

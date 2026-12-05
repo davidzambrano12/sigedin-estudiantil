@@ -1,3 +1,4 @@
+import { TarjetasSolicitudes } from './FuncionesEstudiante';
 import React, { useState } from 'react';
 import { datos } from './datos';
 import { convocatorias, documentos, horasSociales, ofertaGrado, prerrequisitos, semestres } from './academico';
@@ -21,7 +22,7 @@ function Progreso({ valor, maximo, etiqueta }) {
   return <progress value={valor} max={maximo} aria-label={etiqueta} />;
 }
 
-export function Requisitos({ abrir }) {
+export function Requisitos({ abrir, escenario }) {
   const aprobados = documentos.filter(([, , aprobado]) => aprobado).length;
   return <section className="academico">
     <h1>Requisitos de matrícula</h1><p className="muted">{estudiante.programa} · 2026-2 · Sexto semestre</p>
@@ -33,6 +34,7 @@ export function Requisitos({ abrir }) {
         <span className="estado" data-neutro={!aprobado}>{aprobado ? 'Aprobado' : 'Opcional · sin cargar'}</span>
         {aprobado && <button onClick={() => abrir({ tipo:'documento', nombre, descripcion:'Registro de demostración · Aprobado para el periodo 2026-2.' })}>Ver constancia</button>}
       </article>)}</div>
+    {escenario}
   </section>;
 }
 
@@ -98,12 +100,12 @@ export function Plan({ abrir }) {
   const coincide = item => filtro === 'todas' || (filtro === 'por-aprobar' && item.estado !== 'Aprobada') || filtro === item.estado;
   const visibles = unidades.filter(coincide);
 
-  return <section className="academico">
+  return <section className="academico plan-estudios">
     <div className="academico-fila plan-encabezado"><div><p className="muted">Plan de estudios · 2024-TDS</p><h1>{estudiante.programa}</h1></div>
-      <button aria-pressed={malla} onClick={() => {
+      <div className="controles"><a href="#graduacion">Requisitos para graduarme</a><button aria-pressed={malla} onClick={() => {
         setMalla(!malla);
         if (!malla) setFiltro('todas');
-      }}>{malla ? 'Ver por semestre' : 'Ver malla académica'}</button></div>
+      }}>{malla ? 'Ver por semestre' : 'Ver malla académica'}</button></div></div>
     <AvancePlan unidades={unidades} />
     <h2>Materias del plan</h2>
     <div className="academico-panel controles ruta-graduacion">
@@ -121,14 +123,14 @@ export function Plan({ abrir }) {
       const completo = aprobadas.length === grupo.length;
       return <details className="academico-panel semestre" key={filtro + ':' + indice} open={malla || indice === 5 || undefined}>
         <summary><span className="semestre-titulo">{nombresSemestres[indice]} semestre
-          <span className="estado" data-neutro={!completo}>{completo ? 'Completo' : 'En curso'}</span></span>
+          <span className="estado" data-plan-estado={completo ? 'aprobado' : 'en-curso'}>{completo ? 'Completo' : 'En curso'}</span></span>
           <span className="semestre-avance"><Progreso valor={aprobadas.length} maximo={grupo.length} etiqueta={'Materias aprobadas del semestre ' + (indice + 1)} />
             <span>{aprobadas.length}/{grupo.length} materias · {total(aprobadas, 'creditos')}/{total(grupo, 'creditos')} créditos</span></span>
         </summary>
         <Tabla titulo={'Unidades del semestre ' + (indice + 1)} columnas={['Unidad de formación','Créditos','Nota definitiva','Estado','Prerrequisitos']}
           filas={filas.map(({nombre, creditos, estado, materia, definitiva}) => ({ id:nombre, celdas:[
             materia ? <button onClick={() => abrir({ tipo:'materia', materia })}>{nombre}</button> : nombre,
-            creditos, definitiva == null ? <span className="muted">Por definir</span> : <strong>{numero(definitiva)}</strong>, <span className="estado">{estado}</span>, <RequisitosUnidad unidad={nombre} estados={estados} />
+            creditos, definitiva == null ? <span className="muted">Por definir</span> : <strong>{numero(definitiva)}</strong>, <span className="estado" data-plan-estado={estado === 'Aprobada' ? 'aprobado' : 'en-curso'}>{estado}</span>, <RequisitosUnidad unidad={nombre} estados={estados} />
           ] }))} />
       </details>;
     })}</div>
@@ -244,9 +246,10 @@ export function Tramites({ propuesta, registros, crear, abrir }) {
       <button className="primario" type="submit">{propuesta ? 'Registrar propuesta' : 'Radicar solicitud'}</button>
     </form>}
     <h2>{propuesta ? 'Mis propuestas' : 'Mis solicitudes'}</h2>
-    {visibles.length ? <Tabla titulo={propuesta ? 'Propuestas inscritas' : 'Solicitudes radicadas'} columnas={['Radicado','Asunto','Estado','Acción']}
+    {visibles.length ? propuesta ? <Tabla titulo="Propuestas inscritas" columnas={['Radicado','Asunto','Estado','Acción']}
       filas={visibles.map(item => ({ id:item.id, celdas:[item.id,item.asunto,item.estado,
-        <button onClick={() => abrir({ tipo:'informacion', nombre:item.asunto, descripcion:`${item.modalidad} · ${item.estado}. ${item.descripcion}` })}>Ver detalle</button>] }))} />
+        <button onClick={() => abrir({ tipo:'tramite', nombre:item.asunto, tramite:item })}>Ver detalle</button>] }))} />
+      : <TarjetasSolicitudes registros={visibles} abrir={abrir} />
       : <p className="academico-vacio">{propuesta ? 'No tienes propuestas inscritas en esta convocatoria.' : 'Aún no has radicado solicitudes.'}</p>}
   </section>;
 }

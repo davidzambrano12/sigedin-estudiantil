@@ -65,3 +65,15 @@ export const prerrequisitos = {
   'Telemática': ['Redes II', 'Sistemas operativos'],
   'Electiva profesional III': ['Electiva profesional II'],
 };
+
+export const solicitudesDemo = [
+  { id:'DEMO-001', vista:'solicitudes', modalidad:'Certificado', asunto:'Certificado de matrícula', descripcion:'Consulta de demostración sobre un certificado.', estado:'En revisión', historial:[
+    { estado:'Radicada', fecha:'2026-12-01', observacion:'La solicitud fue registrada.' },
+    { estado:'En revisión', fecha:'2026-12-02', observacion:'Registro académico está comprobando la matrícula.' }
+  ] },
+  { id:'DEMO-002', vista:'solicitudes', modalidad:'Actualización de datos', asunto:'Actualizar teléfono de contacto', descripcion:'Ejemplo con el trámite completado.', estado:'Resuelta', historial:[
+    { estado:'Radicada', fecha:'2026-11-25', observacion:'La solicitud fue registrada.' },
+    { estado:'En revisión', fecha:'2026-11-26', observacion:'Se verificó la información de ejemplo.' },
+    { estado:'Resuelta', fecha:'2026-11-27', observacion:'El trámite de demostración se completó.' }
+  ] }
+];

@@ -54,3 +54,11 @@ La simulación solo escribe en el almacenamiento del navegador. No hay servicios
 - Bienestar: revisa los cruces con el horario activo, inscríbete y abre Mis inscripciones. Añadir al calendario descarga un archivo ICS para importar en tu calendario.
 - Inicio: Mi agenda resume una clase del horario, la próxima actividad inscrita y la última solicitud.
 - Notas y boletín: en el periodo activo, elige una materia y prueba una nota del examen. Los cálculos son de demostración y no modifican el boletín.
+
+## Seguimiento y requisitos de graduación
+
+- Busca pantallas y materias desde la cabecera.
+- Abre Calendario académico desde el perfil y filtra clases, fechas del periodo o actividades inscritas.
+- En Plan de estudios, abre Requisitos para graduarme para consultar el avance de créditos, horas y otros requisitos simulados.
+- En Solicitudes, abre un detalle para consultar la línea de tiempo de un caso de práctica o de un registro nuevo.
+- En Requisitos de matrícula, prueba el periodo abierto con archivos PDF ficticios. El escenario guarda el nombre y el estado de los documentos.

@@ -73,7 +73,33 @@
 .requisitos-unidad li + li { margin-top:.35rem }
 
 .plan-encabezado { margin-bottom:1rem }
-.plan-avance { --plan-aprobado:var(--brand); --plan-encurso:var(--acento-institucional); --plan-pendiente:var(--line); border-top:3px solid var(--acento-institucional); padding:clamp(1rem,3vw,1.5rem) }
+.plan-estudios {
+  --plan-aprobado:#176487;
+  --plan-encurso:#f6a318;
+  --plan-pendiente:#c3cbd6;
+  --plan-total:#487615;
+  --plan-verde-fondo:#e2efcf;
+  --plan-verde-texto:#385d11;
+  --plan-curso-fondo:#dceaf2;
+  --plan-curso-texto:#105b81;
+  --plan-tabla:#f2f4f7;
+}
+:root[data-tema="oscuro"] .plan-estudios {
+  --plan-aprobado:#8bbcff;
+  --plan-pendiente:#455b73;
+  --plan-total:#91c76d;
+  --plan-verde-fondo:#293e24;
+  --plan-verde-texto:#bde59b;
+  --plan-curso-fondo:#203c53;
+  --plan-curso-texto:#abd3f9;
+  --plan-tabla:#213044;
+}
+.plan-avance { border-inline-start:4px solid var(--plan-encurso); padding:clamp(1rem,3vw,1.5rem) }
+.plan-estudios .plan-encabezado h1,.plan-estudios .semestre > summary { color:var(--plan-aprobado) }
+.plan-estudios .semestre-avance progress { accent-color:var(--plan-total) }
+.plan-estudios .semestre th { background:var(--plan-tabla) }
+.plan-estudios .estado[data-plan-estado="aprobado"] { background:var(--plan-verde-fondo); color:var(--plan-verde-texto); border-color:transparent; font-weight:650 }
+.plan-estudios .estado[data-plan-estado="en-curso"] { background:var(--plan-curso-fondo); color:var(--plan-curso-texto); border-color:transparent; font-weight:650 }
 .plan-avance-cabecera { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.3rem 1rem }
 .plan-avance-cabecera h2 { margin:0; font-size:1.2rem }
 .plan-avance-cabecera p { color:var(--muted); margin:0 }

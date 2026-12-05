@@ -1,10 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { datos } from './datos';
 import './perfil.css';
 
 const estudiante = datos.estudiante;
 const iniciales = estudiante.nombre.split(' ').slice(0, 2).map(palabra => palabra[0]).join('');
-export const titulosPerfil = { 'mis-datos':'Mis datos', carnet:'Carnet', calendario:'Calendario académico', evaluacion:'Evaluación institucional' };
+export const titulosPerfil = { 'mis-datos':'Mis datos', 'foto-perfil':'Foto de perfil', 'foto-carnet':'Foto del carnet', carnet:'Carnet', calendario:'Calendario académico', evaluacion:'Evaluación institucional' };
 
 function Avatar({ foto, carnet = false }) {
   return <span className={carnet ? 'avatar foto-carnet' : 'avatar'}>{foto ? <img src={foto} alt="" /> : iniciales}</span>;
@@ -43,7 +43,7 @@ export function MenuPerfil({ foto, reiniciar, salir }) {
   </details>;
 }
 
-async function prepararFoto(archivo) {
+async function prepararFoto(archivo, carnet) {
   const url = URL.createObjectURL(archivo);
   try {
     const imagen = new Image();
@@ -51,21 +51,25 @@ async function prepararFoto(archivo) {
     await imagen.decode();
     const lienzo = document.createElement('canvas');
     lienzo.width = 300;
-    lienzo.height = 400;
+    lienzo.height = carnet ? 400 : 300;
     const contexto = lienzo.getContext('2d');
-    const escala = Math.max(300 / imagen.width, 400 / imagen.height);
+    const escala = Math.max(lienzo.width / imagen.width, lienzo.height / imagen.height);
     const ancho = imagen.width * escala;
     const alto = imagen.height * escala;
     contexto.fillStyle = '#fff';
-    contexto.fillRect(0, 0, 300, 400);
-    contexto.drawImage(imagen, (300 - ancho) / 2, (400 - alto) / 2, ancho, alto);
+    contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+    contexto.drawImage(imagen, (lienzo.width - ancho) / 2, (lienzo.height - alto) / 2, ancho, alto);
     return lienzo.toDataURL('image/jpeg', .82);
   } finally {
     URL.revokeObjectURL(url);
   }
 }
 
-export function DatosEstudiante({ estado, actualizar, avisar }) {
+function EditorFoto({ carnet = false, foto, guardar, avisar }) {
+  const [vistaPrevia, setVistaPrevia] = useState(null);
+  const [procesando, setProcesando] = useState(false);
+  const nombre = carnet ? 'Foto del carnet' : 'Foto de perfil';
+  const identificador = carnet ? 'foto-carnet' : 'foto-perfil';
   async function subir(event) {
     const [archivo] = event.target.files;
     event.target.value = '';
@@ -74,23 +78,47 @@ export function DatosEstudiante({ estado, actualizar, avisar }) {
       avisar('Elige una imagen JPG, PNG o WebP de hasta 5 MB.');
       return;
     }
+    setProcesando(true);
     try {
-      actualizar({ fotoPerfil:await prepararFoto(archivo), fechaPerfil:new Date().toISOString() });
-      avisar('Foto del carnet actualizada en este navegador.');
+      setVistaPrevia(await prepararFoto(archivo, carnet));
     } catch {
       avisar('No se pudo leer la imagen. Prueba con otro archivo.');
+    } finally {
+      setProcesando(false);
     }
+  }
+  return <article className="academico-panel perfil-fila editor-foto" aria-labelledby={identificador}>
+    <div className="editor-foto-muestra"><Avatar foto={vistaPrevia ?? foto} carnet={carnet} />
+      {vistaPrevia && <small>Vista previa</small>}
+    </div>
+    <div><h2 id={identificador} tabIndex={-1}>{nombre}</h2>
+      <p className="muted">{carnet ? 'Se muestra en el carnet estudiantil.' : 'Se muestra en tu perfil y en el menú superior.'} JPG, PNG o WebP hasta 5 MB.</p>
+      <div className="editor-foto-acciones">
+        <label className="subir-foto">{procesando ? 'Preparando foto…' : foto || vistaPrevia ? 'Cambiar foto' : 'Subir foto'}
+          <input type="file" aria-label={'Elegir ' + nombre.toLocaleLowerCase('es')} accept="image/jpeg,image/png,image/webp" disabled={procesando} onChange={subir} />
+        </label>
+        {vistaPrevia ? <>
+          <button type="button" className="primario" disabled={procesando} onClick={() => { guardar(vistaPrevia); setVistaPrevia(null); }}>Guardar foto</button>
+          <button type="button" disabled={procesando} onClick={() => setVistaPrevia(null)}>Descartar vista previa</button>
+        </> : foto && <button type="button" disabled={procesando} onClick={() => guardar(null)}>Quitar foto</button>}
+      </div>
+    </div>
+  </article>;
+}
+
+export function DatosEstudiante({ estado, actualizar, avisar, destino }) {
+  useEffect(() => {
+    if (destino) document.getElementById(destino)?.focus();
+  }, [destino]);
+  function guardarFoto(campo, foto, nombre) {
+    actualizar({ [campo]:foto, fechaPerfil:new Date().toISOString() });
+    avisar(foto ? nombre + ' guardada en este navegador.' : nombre + ' retirada.');
   }
   const fecha = estado.fechaPerfil ? new Date(estado.fechaPerfil).toLocaleDateString('es-CO', { timeZone:'America/Bogota' }) : '4 de diciembre de 2026';
   return <section className="academico vista-perfil" aria-label="Mis datos">
     <div className="academico-panel perfil-fila"><Avatar foto={estado.fotoPerfil} /><div><h1>{estudiante.nombre}</h1><p className="muted">Datos actualizados el {fecha}</p></div></div>
-    <article className="academico-panel perfil-fila">
-      <Avatar foto={estado.fotoPerfil} carnet />
-      <div><h2>Foto del carnet</h2><p className="muted">Sube una foto de frente con fondo claro. JPG, PNG o WebP hasta 5 MB.</p>
-        <label className="subir-foto">Subir foto<input type="file" aria-label="Subir foto del carnet" accept="image/jpeg,image/png,image/webp" onChange={subir} /></label>
-        {estado.fotoPerfil && <button className="quitar-foto" onClick={() => { actualizar({ fotoPerfil:null, fechaPerfil:new Date().toISOString() }); avisar('Foto retirada.'); }}>Quitar foto</button>}
-      </div>
-    </article>
+    <EditorFoto foto={estado.fotoPerfil} guardar={foto => guardarFoto('fotoPerfil', foto, 'Foto de perfil')} avisar={avisar} />
+    <EditorFoto carnet foto={estado.fotoCarnet} guardar={foto => guardarFoto('fotoCarnet', foto, 'Foto del carnet')} avisar={avisar} />
     <article className="academico-panel"><h2>Cuenta de Google</h2><p>Vinculación de la cuenta institucional en modo de demostración.</p>
       <button onClick={() => {
         actualizar({ googleDemo:!estado.googleDemo });
@@ -109,15 +137,6 @@ export function Carnet({ foto }) {
   return <section className="academico academico-estrecho"><h1>Carnet estudiantil</h1>
     <article className="academico-panel perfil-fila"><Avatar foto={foto} carnet /><div><h2>{estudiante.nombre}</h2>
       <p>{estudiante.programa}</p><p>{estudiante.codigo} · Sede Mocoa</p><strong>Demostración · Sin validez oficial</strong></div></article>
-  </section>;
-}
-
-export function Calendario() {
-  return <section className="academico"><h1>Calendario académico</h1><p className="muted">Fechas ficticias para el periodo 2026-2</p>
-    <div className="academico-panel"><dl className="perfil-datos">
-      <dt>Inicio de clases</dt><dd>17 de agosto</dd><dt>Evaluaciones finales</dt><dd>30 de noviembre al 9 de diciembre</dd>
-      <dt>Cierre de notas</dt><dd>15 de diciembre</dd>
-    </dl></div>
   </section>;
 }
 

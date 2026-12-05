@@ -4,19 +4,26 @@ import { actividadesBienestar, datos } from './datos';
 import Bienestar from './Bienestar';
 import ResumenInicio from './ResumenInicio';
 import { crucesConHorario } from './agenda';
-import { Calendario, Carnet, DatosEstudiante, Evaluacion, MenuPerfil, titulosPerfil } from './Perfil';
+import { Carnet, DatosEstudiante, Evaluacion, MenuPerfil, titulosPerfil } from './Perfil';
 import { CursosGrado, Horas, Notas, PazSalvo, Plan, Requisitos, Tramites } from './VistasAcademicas';
 import './estilos.css';
+import './funciones-estudiante.css';
+import { BusquedaPortal, CalendarioUnificado, HistorialTramite, MatriculaDemo, RequisitosGraduacion } from './FuncionesEstudiante';
+import { solicitudesDemo } from './academico';
 import logo from './assets/uniputumayo.png';
 
 const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const clave = 'sigedin-estudiante-v3';
-const inicial = { periodo: '2026-2', tema: 'claro', favoritas: [], solicitudes: [], inscripcionesBienestar: [], cursosGrado: [], tramites: [] };
+const inicial = { periodo: '2026-2', tema: 'claro', favoritas: [], solicitudes: [], inscripcionesBienestar: [], cursosGrado: [], tramites: [], fotoPerfil: null, fotoCarnet: null, adjuntosMatricula: {} };
 const { modulos, estudiante } = datos;
 
 function leerEstado() {
   try {
-    return { ...inicial, ...JSON.parse(localStorage.getItem(clave)) };
+    const guardado = JSON.parse(localStorage.getItem(clave)) ?? {};
+    if (Object.hasOwn(guardado, 'fotoPerfil') && !Object.hasOwn(guardado, 'fotoCarnet')) {
+      return { ...inicial, ...guardado, fotoCarnet:guardado.fotoPerfil, fotoPerfil:null };
+    }
+    return { ...inicial, ...guardado };
   } catch {
     return inicial;
   }
@@ -24,7 +31,7 @@ function leerEstado() {
 
 function leerRuta() {
   const ruta = location.hash.slice(1);
-  return (ruta === 'mi-agenda' || Object.hasOwn(modulos, ruta) || Object.hasOwn(titulosPerfil, ruta)) ? ruta : 'inicio';
+  return (['mi-agenda','graduacion'].includes(ruta) || Object.hasOwn(modulos, ruta) || Object.hasOwn(titulosPerfil, ruta)) ? ruta : 'inicio';
 }
 
 function Enlace({ id, vista, onClick }) {
@@ -146,6 +153,7 @@ function Detalle({ registro, cerrar, favoritas, favorito }) {
         ['Nombre', estudiante.nombre], ['Código', estudiante.codigo],
         ['Programa', estudiante.programa], ['Semestre', estudiante.semestre]
       ]} /> : registro.tipo === 'ayuda' ? <p>Selecciona un módulo o periodo para consultar los registros de demostración. Desde Inicio puedes abrir una asignatura y marcarla como favorita.</p>
+      : registro.tipo === 'tramite' ? <HistorialTramite registro={registro.tramite} />
       : <><p>{registro.descripcion}</p>
         {registro.tipo === 'documento' && <>
           <p><strong>Documento de demostración · Sin validez oficial</strong></p>
@@ -200,7 +208,8 @@ function App() {
   function crearTramite(campos) {
     const prefijo = vista === 'propuesta' ? 'PG' : 'SOL';
     const id = prefijo + '-' + String(estado.tramites.length + 1).padStart(3, '0');
-    const registro = { ...campos, id, vista, estado:'Radicada' };
+    const registro = { ...campos, id, vista, estado:'Radicada',
+      historial:[{ estado:'Radicada', fecha:new Date().toISOString(), observacion:'Registro recibido en la simulación.' }] };
     setEstado(anterior => ({ ...anterior, tramites:[registro, ...anterior.tramites] }));
     setAviso('Registro guardado · ' + id);
   }
@@ -229,6 +238,7 @@ function App() {
   const selector = <Periodo valor={estado.periodo} cambiar={periodo => setEstado(anterior => ({ ...anterior, periodo }))} />;
   const tramites = [
     ...estado.tramites,
+    ...solicitudesDemo,
     ...estado.solicitudes.map(item => ({ ...item, id:'Anterior-' + item.periodo + '-' + item.id,
       convocatoria:item.periodo, descripcion:item.materia, modalidad:'Registro anterior', estado:'Radicada' }))
   ].filter(item => item.vista === vista);
@@ -245,9 +255,12 @@ function App() {
   }
 
   const vistas = {
-    'mis-datos':<DatosEstudiante estado={estado} actualizar={actualizarPerfil} avisar={setAviso} />,
-    carnet:<Carnet foto={estado.fotoPerfil} />,
-    calendario:<Calendario />,
+    ...Object.fromEntries(['mis-datos','foto-perfil','foto-carnet'].map(id => [id,
+      <DatosEstudiante estado={estado} actualizar={actualizarPerfil} avisar={setAviso} destino={id.startsWith('foto-') ? id : undefined} />
+    ])),
+    carnet:<Carnet foto={estado.fotoCarnet} />,
+    calendario:<CalendarioUnificado inscripciones={estado.inscripcionesBienestar} abrir={setDetalle} />,
+    graduacion:<RequisitosGraduacion estado={estado} />,
     evaluacion:<Evaluacion enviada={estado.evaluacionDemo} enviar={evaluacionDemo => {
       actualizarPerfil({ evaluacionDemo });
       setAviso('Valoración de prueba guardada.');
@@ -255,7 +268,8 @@ function App() {
     inicio:<Inicio estado={estado} materias={materias} periodo={selector} abrir={setDetalle} />,
     'mi-agenda':<Bienestar key="agenda" agendaInicial inscripciones={estado.inscripcionesBienestar} cambiarInscripcion={cambiarInscripcion} />,
     bienestar:<Bienestar key="oferta"  inscripciones={estado.inscripcionesBienestar} cambiarInscripcion={cambiarInscripcion} />,
-    requisitos:<Requisitos abrir={setDetalle} />,
+    requisitos:<Requisitos abrir={setDetalle} escenario={<MatriculaDemo adjuntos={estado.adjuntosMatricula}
+      actualizar={adjuntosMatricula => actualizarPerfil({ adjuntosMatricula })} avisar={setAviso} />} />,
     plan:<Plan abrir={setDetalle} />,
     notas:<Notas periodo={selector} materias={materias} activo={estado.periodo === '2026-2'} abrir={setDetalle} />,
     grado:<CursosGrado inscritos={estado.cursosGrado} actualizar={cambiarCurso} />,
@@ -280,8 +294,9 @@ function App() {
     <div className="pagina">
       <header>
         <button id="abrir" ref={controlMenu} aria-controls="lateral" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menú</button>
-        <strong>{['bienestar','mi-agenda'].includes(vista) ? 'Actividades de Bienestar' : titulosPerfil[vista] || modulos[vista]?.titulo || 'Inicio'}</strong>
+        <strong>{['bienestar','mi-agenda'].includes(vista) ? 'Actividades de Bienestar' : vista === 'graduacion' ? 'Requisitos para graduarme' : titulosPerfil[vista] || modulos[vista]?.titulo || 'Inicio'}</strong>
         <div className="acciones">
+          <BusquedaPortal key={vista} materias={materias} abrir={setDetalle} />
           <button onClick={() => setEstado(anterior => ({ ...anterior, tema: anterior.tema === 'claro' ? 'oscuro' : 'claro' }))}>
             {estado.tema === 'claro' ? 'Tema oscuro' : 'Tema claro'}
           </button>
