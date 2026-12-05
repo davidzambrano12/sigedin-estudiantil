@@ -7,12 +7,17 @@ const reloj = new Intl.DateTimeFormat('en-CA', {
 });
 const fechaLarga = new Intl.DateTimeFormat('es-CO', { weekday:'long', day:'numeric', month:'long', timeZone:zona });
 
+const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 export const duracionActividad = 60;
 export const formatoFecha = fecha => fechaLarga.format(new Date(fecha + 'T12:00:00-05:00'));
 
 function minutos(hora) {
-  const [horas, mins] = hora.split(':').map(Number);
+  const [horas, mins] = hora.trim().split(':').map(Number);
   return horas * 60 + mins;
+}
+
+function rangoClase(hora) {
+  return hora.split(/[–-]/).map(minutos);
 }
 
 function horaActividad(actividad) {
@@ -32,7 +37,19 @@ export function crucesConHorario(actividad, materias = datos.periodos['2026-2'])
   const inicio = horaActividad(actividad);
   return materias.filter(materia => {
     if (materia.dia !== dia) return false;
-    const [desde, hasta] = materia.hora.split('–').map(minutos);
+    const [desde, hasta] = rangoClase(materia.hora);
+    return desde < inicio + duracionActividad && hasta > inicio;
+  });
+}
+
+export function crucesCursoGrado(curso, materias = datos.periodos['2026-2']) {
+  const [diaTexto, horaTexto] = (curso.horario || '').split('·').map(parte => parte.trim());
+  const dia = diasSemana.indexOf(diaTexto);
+  if (dia < 0 || !horaTexto) return [];
+  const inicio = minutos(horaTexto);
+  return materias.filter(materia => {
+    if (materia.dia !== dia) return false;
+    const [desde, hasta] = rangoClase(materia.hora);
     return desde < inicio + duracionActividad && hasta > inicio;
   });
 }

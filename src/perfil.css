@@ -28,4 +28,65 @@
 
 .editor-foto-muestra { display:grid; justify-items:center; gap:.25rem; color:var(--muted) }
 .editor-foto-muestra > .avatar:not(.foto-carnet) { width:5.5rem; height:5.5rem; font-size:1.5rem }
+.editor-foto-cuerpo { flex:1 1 18rem; min-width:0 }
 .editor-foto-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem }
+.foto-validacion { margin:0 0 .75rem; padding:.65rem .85rem; border-radius:.45rem; font-size:.9rem }
+.foto-validacion.error { background:#c763091a; border:1px solid #c76309; color:#8f3f00 }
+.foto-validacion.ok { background:#1d7a581c; border:1px solid #258b68; color:#155e43 }
+:root[data-tema="oscuro"] .foto-validacion.error { color:#ffbc82 }
+:root[data-tema="oscuro"] .foto-validacion.ok { color:#8be6c0 }
+.foto-validacion ul { margin:.35rem 0 0; padding-inline-start:1.25rem }
+.foto-validacion li + li { margin-top:.2rem }
+
+.vista-carnet { max-width:44rem }
+.carnet-encabezado { margin-bottom:1.25rem }
+.carnet-encabezado h1 { margin-bottom:.25rem }
+.carnet-tarjetas { display:flex; flex-wrap:wrap; justify-content:center; gap:1.15rem; margin-bottom:1.35rem }
+.carnet-cara { position:relative; width:16.5rem; aspect-ratio:54 / 85.6; background:#ffffff; color:#162b42; border:1px solid #d5dde6; border-radius:.85rem; box-shadow:0 12px 28px #10253a24; overflow:hidden; display:flex; flex-direction:column }
+.carnet-logo-oscuro { filter:brightness(0) saturate(100%) invert(24%) sepia(56%) saturate(1350%) hue-rotate(167deg) brightness(92%) contrast(95%) }
+
+.carnet-frente { align-items:center; justify-content:space-between; padding:1.75rem 1rem .9rem; text-align:center }
+.carnet-sol { position:absolute; top:-.35rem; left:-.35rem; width:7.5rem; height:7.5rem; pointer-events:none }
+.carnet-marco-foto { position:relative; z-index:1; width:7.3rem; height:9.2rem; border-radius:.65rem; background:#c2c5ca; padding:.22rem; overflow:hidden; box-shadow:0 2px 8px #00000018 }
+.carnet-marco-foto img,.carnet-silueta { width:100%; height:100%; display:block; border-radius:.48rem; object-fit:cover }
+.carnet-identidad { position:relative; z-index:1; margin-top:.35rem }
+.carnet-identidad h2 { margin:0 0 .2rem; font-size:.98rem; line-height:1.18; font-weight:800; color:#111827 }
+.carnet-identidad strong { display:block; margin-bottom:.22rem; font-size:.92rem; color:#111827 }
+.carnet-identidad p { margin:0; font-size:.72rem; line-height:1.25; font-weight:600; color:#374151 }
+.carnet-logo-frente { position:relative; z-index:1; padding-top:.35rem }
+.carnet-logo-frente img { height:2.1rem; width:auto; display:block; margin:auto }
+.carnet-borde-inferior { position:absolute; inset:auto 0 0 0; height:.35rem; background:#f7a521 }
+
+.carnet-reverso { justify-content:space-between; text-align:center }
+.carnet-reverso-cabecera { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.85rem .9rem .4rem }
+.carnet-reverso-cabecera img { height:1.85rem; width:auto; display:block }
+.carnet-educacion { display:grid; justify-items:end; font-size:.72rem; font-weight:750; color:#7f1d1d }
+.carnet-educacion i { display:block; width:3.2rem; height:.2rem; margin-top:.15rem; background:linear-gradient(90deg,#facc15 50%,#1d4ed8 50% 75%,#dc2626 75%) }
+.carnet-legal { padding:0 .95rem; font-size:.66rem; line-height:1.3; color:#1f2937 }
+.carnet-legal p { margin:0 0 .45rem }
+.carnet-firma-bloque { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:.5rem; padding:0 .85rem .35rem }
+.carnet-qr-boton { min-height:0; padding:.2rem; border:1px solid #d5dde6; border-radius:.35rem; background:#fff; display:inline-grid; place-items:center }
+.carnet-qr-boton:hover { border-color:#12638b; box-shadow:0 0 0 2px #12638b33 }
+.carnet-qr { width:3.6rem; height:3.6rem; display:block; shape-rendering:crispEdges }
+.carnet-rectoria { display:grid; justify-items:center; line-height:1.2 }
+.carnet-firma { width:7.2rem; height:1.95rem; display:block }
+.carnet-rectoria strong { font-size:.72rem; color:#111827 }
+.carnet-rectoria small { font-size:.6rem; color:#374151 }
+.carnet-reverso-pie { background:#f7a521; color:#ffffff; padding:.55rem .65rem; font-size:.6rem; line-height:1.3 }
+.carnet-reverso-pie p { margin:0; font-weight:600 }
+.carnet-reverso-pie small { font-size:.55rem; color:#fff8eb }
+
+.carnet-acciones { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 1rem; margin-bottom:1.1rem }
+.carnet-descargar { flex:1 1 18rem; font-weight:650 }
+.carnet-cambiar-foto { color:var(--brand); font-weight:600 }
+.carnet-notas { font-size:.875rem }
+.carnet-notas p { margin:0 0 .5rem }
+.carnet-dialogo-qr { text-align:center }
+.carnet-qr-grande { display:inline-block; padding:.85rem; margin:.6rem 0; background:#ffffff; border:1px solid var(--line); border-radius:.75rem }
+.carnet-qr-grande .carnet-qr { width:min(14rem,65vw); height:min(14rem,65vw) }
+
+@media print {
+  .vista-carnet { max-width:none; margin:0 }
+  .carnet-tarjetas { gap:6mm; justify-content:flex-start }
+  .carnet-cara { width:54mm; height:85.6mm; aspect-ratio:auto; box-shadow:none; break-inside:avoid; -webkit-print-color-adjust:exact; print-color-adjust:exact }
+}

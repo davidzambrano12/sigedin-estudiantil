@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { actividadesBienestar, datos } from './datos';
 import Bienestar from './Bienestar';
 import ResumenInicio from './ResumenInicio';
 import { crucesConHorario } from './agenda';
+import { CentroNotificaciones, generarNotificaciones } from './Notificaciones';
 import { Carnet, DatosEstudiante, Evaluacion, MenuPerfil, titulosPerfil } from './Perfil';
 import { CursosGrado, Horas, Notas, PazSalvo, Plan, Requisitos, Tramites } from './VistasAcademicas';
 import './estilos.css';
@@ -14,7 +15,7 @@ import logo from './assets/uniputumayo.png';
 
 const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const clave = 'sigedin-estudiante-v3';
-const inicial = { periodo: '2026-2', tema: 'claro', favoritas: [], solicitudes: [], inscripcionesBienestar: [], cursosGrado: [], tramites: [], fotoPerfil: null, fotoCarnet: null, adjuntosMatricula: {} };
+const inicial = { periodo: '2026-2', tema: 'claro', favoritas: [], solicitudes: [], inscripcionesBienestar: [], cursosGrado: [], tramites: [], fotoPerfil: null, fotoCarnet: null, adjuntosMatricula: {}, notificacionesVistas: [] };
 const { modulos, estudiante } = datos;
 
 function leerEstado() {
@@ -174,6 +175,9 @@ function App() {
   const controlMenu = useRef(null);
   const contenido = useRef(null);
   const materias = datos.periodos[estado.periodo];
+  const notificaciones = useMemo(() => generarNotificaciones(estado), [
+    estado.inscripcionesBienestar, estado.cursosGrado, estado.tramites, estado.adjuntosMatricula
+  ]);
 
   useEffect(() => {
     const navegar = () => {
@@ -297,6 +301,8 @@ function App() {
         <strong>{['bienestar','mi-agenda'].includes(vista) ? 'Actividades de Bienestar' : vista === 'graduacion' ? 'Requisitos para graduarme' : titulosPerfil[vista] || modulos[vista]?.titulo || 'Inicio'}</strong>
         <div className="acciones">
           <BusquedaPortal key={vista} materias={materias} abrir={setDetalle} />
+          <CentroNotificaciones notificaciones={notificaciones} vistas={estado.notificacionesVistas}
+            marcarVistas={notificacionesVistas => actualizarPerfil({ notificacionesVistas })} />
           <button onClick={() => setEstado(anterior => ({ ...anterior, tema: anterior.tema === 'claro' ? 'oscuro' : 'claro' }))}>
             {estado.tema === 'claro' ? 'Tema oscuro' : 'Tema claro'}
           </button>
