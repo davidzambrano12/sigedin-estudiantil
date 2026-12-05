@@ -1,3 +1,4 @@
+import { ofertaRegistro } from './ofertaRegistro';
 import { TarjetasSolicitudes } from './FuncionesEstudiante';
 import React, { useState } from 'react';
 import { datos } from './datos';
@@ -85,7 +86,9 @@ function AvancePlan({ unidades }) {
   </section>;
 }
 
-export function Plan({ abrir }) {
+export function Plan({ abrir, registro }) {
+  const seleccionadas = ofertaRegistro.filter(item => registro.ids.includes(item.id));
+  const gruposElegidos = new Map(seleccionadas.map(item => [item.unidad,item.grupo]));
   const [malla, setMalla] = useState(false);
   const [filtro, setFiltro] = useState('por-aprobar');
   const cursando = datos.periodos['2026-2'];
@@ -107,6 +110,14 @@ export function Plan({ abrir }) {
         if (!malla) setFiltro('todas');
       }}>{malla ? 'Ver por semestre' : 'Ver malla académica'}</button></div></div>
     <AvancePlan unidades={unidades} />
+    {seleccionadas.length > 0 && <section className="academico-panel plan-seleccion" aria-labelledby="plan-seleccion">
+      <div className="academico-fila"><div><h2 id="plan-seleccion">Materias de mi horario</h2>
+        <p>{seleccionadas.length} {seleccionadas.length === 1 ? 'materia' : 'materias'} · {total(seleccionadas,'creditos')} créditos seleccionados</p></div>
+        <span className="estado">{registro.confirmado ? 'Registro de prueba confirmado' : 'Borrador de registro'}</span>
+      </div>
+      <ul>{seleccionadas.map(item => <li key={item.id}>{item.nombre} <small>Grupo {item.grupo} · {item.creditos} cr.</small></li>)}</ul>
+      <a href="#registro">Editar mi horario</a>
+    </section>}
     <h2>Materias del plan</h2>
     <div className="academico-panel controles ruta-graduacion">
       <label>Mostrar <select value={filtro} onChange={event => setFiltro(event.target.value)}>
@@ -130,7 +141,8 @@ export function Plan({ abrir }) {
         <Tabla titulo={'Unidades del semestre ' + (indice + 1)} columnas={['Unidad de formación','Créditos','Nota definitiva','Estado','Prerrequisitos']}
           filas={filas.map(({nombre, creditos, estado, materia, definitiva}) => ({ id:nombre, celdas:[
             materia ? <button onClick={() => abrir({ tipo:'materia', materia })}>{nombre}</button> : nombre,
-            creditos, definitiva == null ? <span className="muted">Por definir</span> : <strong>{numero(definitiva)}</strong>, <span className="estado" data-plan-estado={estado === 'Aprobada' ? 'aprobado' : 'en-curso'}>{estado}</span>, <RequisitosUnidad unidad={nombre} estados={estados} />
+            creditos, definitiva == null ? <span className="muted">Por definir</span> : <strong>{numero(definitiva)}</strong>, <><span className="estado" data-plan-estado={estado === 'Aprobada' ? 'aprobado' : 'en-curso'}>{estado}</span>
+              {materia && gruposElegidos.has(materia.id) && <small className="plan-grupo-elegido">Seleccionada · Grupo {gruposElegidos.get(materia.id)}</small>}</>, <RequisitosUnidad unidad={nombre} estados={estados} />
           ] }))} />
       </details>;
     })}</div>

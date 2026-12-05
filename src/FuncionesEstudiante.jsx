@@ -11,7 +11,7 @@ const palabrasClave = {
   inicio: ['horario', 'clases', 'próxima clase', 'favoritas', 'agenda personal'],
   matricula: ['matricularme', 'inscripción académica'],
   requisitos: ['documentos', 'subir pdf', 'requisitos de matrícula', 'recibo de pago', 'enviar revisión'],
-  registro: ['registro de materias', 'unidades inscritas'],
+  registro: ['registro de materias', 'unidades inscritas', 'armar horario', 'buscar materias por semestre', 'inscribir materias'],
   plan: ['malla curricular', 'malla académica', 'prerrequisitos', 'materias pendientes', 'avance créditos'],
   notas: ['calificaciones', 'promedio', 'definitiva', 'cortes', 'boletín', 'simulador de nota', 'parciales'],
   grado: ['cursos para graduarme', 'inglés', 'francés', 'deporte formativo', 'oferta de cursos'],

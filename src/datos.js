@@ -17,7 +17,7 @@ export const datos = {
   modulos: {
     matricula: { titulo:'Matrícula', hijos:['requisitos','registro'] },
     requisitos: { titulo:'Req. Inscripción y Matrícula', padre:'matricula' },
-    registro: { titulo:'Reg. de Unidades y Horario', padre:'matricula', pronto:true },
+    registro: { titulo:'Reg. de Unidades y Horario', padre:'matricula' },
     plan: { titulo:'Plan de Estudios' },
     notas: { titulo:'Notas y boletín' },
     grado: { titulo:'Cursos Req. Grado' },

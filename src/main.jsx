@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { actividadesBienestar, datos } from './datos';
 import Bienestar from './Bienestar';
+import RegistroUnidades from './RegistroUnidades';
 import ResumenInicio from './ResumenInicio';
 import { crucesConHorario } from './agenda';
 import { CentroNotificaciones, generarNotificaciones } from './Notificaciones';
@@ -15,7 +16,7 @@ import logo from './assets/uniputumayo.png';
 
 const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const clave = 'sigedin-estudiante-v3';
-const inicial = { periodo: '2026-2', tema: 'claro', favoritas: [], solicitudes: [], inscripcionesBienestar: [], cursosGrado: [], tramites: [], fotoPerfil: null, fotoCarnet: null, adjuntosMatricula: {}, notificacionesVistas: [] };
+const inicial = { periodo: '2026-2', tema: 'claro', favoritas: [], solicitudes: [], inscripcionesBienestar: [], cursosGrado: [], tramites: [], fotoPerfil: null, fotoCarnet: null, adjuntosMatricula: {}, registroUnidades: { ids: [], confirmado: false }, notificacionesVistas: [] };
 const { modulos, estudiante } = datos;
 
 function leerEstado() {
@@ -38,7 +39,7 @@ function leerRuta() {
 function Enlace({ id, vista, onClick }) {
   const modulo = modulos[id];
   return <a href={'#' + id} aria-current={(vista === id || (vista === 'mi-agenda' && id === 'bienestar')) ? 'page' : undefined} onClick={onClick}>
-    {modulo?.titulo || 'Inicio'}{modulo?.pronto && <small>Pronto</small>}
+    {modulo?.titulo || 'Inicio'}
   </a>;
 }
 
@@ -117,8 +118,7 @@ function Inicio({ estado, materias, periodo, abrir }) {
 function Accesos({ vista }) {
   const modulo = modulos[vista];
   return <section className="academico"><h1>{modulo.titulo}</h1>
-    {modulo.pronto ? <div className="academico-panel"><p>Pronto. El registro de unidades todavía no está habilitado.</p><a href="#inicio">Consultar horario</a></div>
-      : <div className="academico-panel accesos">{modulo.hijos.map(id => <Enlace key={id} id={id} />)}</div>}
+    <div className="academico-panel accesos">{modulo.hijos.map(id => <Enlace key={id} id={id} />)}</div>
   </section>;
 }
 
@@ -274,7 +274,9 @@ function App() {
     bienestar:<Bienestar key="oferta"  inscripciones={estado.inscripcionesBienestar} cambiarInscripcion={cambiarInscripcion} />,
     requisitos:<Requisitos abrir={setDetalle} escenario={<MatriculaDemo adjuntos={estado.adjuntosMatricula}
       actualizar={adjuntosMatricula => actualizarPerfil({ adjuntosMatricula })} avisar={setAviso} />} />,
-    plan:<Plan abrir={setDetalle} />,
+    registro:<RegistroUnidades guardado={estado.registroUnidades}
+      guardar={registroUnidades => actualizarPerfil({ registroUnidades })} avisar={setAviso} />,
+    plan:<Plan abrir={setDetalle} registro={estado.registroUnidades} />,
     notas:<Notas periodo={selector} materias={materias} activo={estado.periodo === '2026-2'} abrir={setDetalle} />,
     grado:<CursosGrado inscritos={estado.cursosGrado} actualizar={cambiarCurso} />,
     propuesta:<Tramites key="propuesta" propuesta registros={tramites} crear={crearTramite} abrir={setDetalle} />,
